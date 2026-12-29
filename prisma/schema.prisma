@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  PLANNED
+  IN_PROGRESS
+  REVIEW
+  COMPLETED
+  ON_HOLD
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  code     String    @unique
+  name     String    @unique
+  color    String    @default("indigo")
+  desc     String?
+  projects Project[]
+}
+
+model Division {
+  id       Int       @id @default(autoincrement())
+  code     String    @unique
+  name     String    @unique
+  head     String?
+  desc     String?
+  pics     Pic[]
+  projects Project[]
+}
+
+model Pic {
+  id         Int        @id @default(autoincrement())
+  code       String     @unique
+  name       String
+  email      String     @unique
+  phone      String?
+  role       String
+  status     String     @default("Aktif")
+  divisionId Int
+  division   Division   @relation(fields: [divisionId], references: [id])
+  activities Activity[]
+}
+
+model Project {
+  id          Int        @id @default(autoincrement())
+  code        String     @unique
+  name        String
+  description String?    @db.Text
+  startDate   DateTime
+  endDate     DateTime
+  status      Status     @default(PLANNED)
+  priority    Priority   @default(MEDIUM)
+  categoryId  Int
+  category    Category   @relation(fields: [categoryId], references: [id])
+  divisionId  Int
+  division    Division   @relation(fields: [divisionId], references: [id])
+  activities  Activity[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Activity {
+  id          Int      @id @default(autoincrement())
+  projectId   Int
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?  @db.Text
+  picId       Int?
+  pic         Pic?     @relation(fields: [picId], references: [id], onDelete: SetNull)
+  startDate   DateTime
+  dueDate     DateTime
+  progress    Int      @default(0)
+  status      Status   @default(PLANNED)
+  priority    Priority @default(MEDIUM)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
